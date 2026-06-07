@@ -2174,5 +2174,28 @@
 <!-- Availability calendar: reads the shared healdsburgstays backend (availability + live pricing) -->
 <script src="/availability-calendar.js" data-api-base="https://www.healdsburgstays.com" defer></script>
 
+<!-- Post-payment banner — shown when Stripe returns the guest to ?booking=confirmed|cancelled -->
+<div id="bookingBanner" role="status" aria-live="polite" style="display:none;position:fixed;top:0;left:0;right:0;z-index:10000;padding:15px 52px 15px 22px;text-align:center;font-family:'Montserrat',-apple-system,sans-serif;font-size:0.95rem;line-height:1.55;background:#1B2A4A;color:#fff;border-bottom:3px solid #C19A4E;box-shadow:0 2px 14px rgba(0,0,0,0.18);">
+  <span id="bookingBannerText"></span>
+  <button id="bookingBannerClose" type="button" aria-label="Dismiss" style="position:absolute;top:50%;right:18px;transform:translateY(-50%);background:none;border:0;font-size:1.4rem;line-height:1;cursor:pointer;color:#fff;opacity:0.75;">&times;</button>
+</div>
+<script>
+(function () {
+  var status = new URLSearchParams(location.search).get('booking');
+  if (status !== 'confirmed' && status !== 'cancelled') return;
+  var el = document.getElementById('bookingBanner'), txt = document.getElementById('bookingBannerText');
+  if (!el || !txt) return;
+  if (status === 'confirmed') {
+    txt.innerHTML = '<strong>Payment received — your reservation is confirmed.</strong> A confirmation email is on its way. We can’t wait to host you.';
+  } else {
+    el.style.background = '#5b4a1f';
+    txt.innerHTML = 'Your payment wasn’t completed, so nothing has been charged. Your dates are still on hold — reopen the payment link any time, or reply to our email with any questions.';
+  }
+  el.style.display = 'block';
+  document.getElementById('bookingBannerClose').addEventListener('click', function () { el.style.display = 'none'; });
+  // Clean the query string so a refresh or shared URL doesn't re-trigger the banner.
+  try { history.replaceState({}, '', location.pathname + location.hash); } catch (e) {}
+})();
+</script>
 </body>
 </html>
