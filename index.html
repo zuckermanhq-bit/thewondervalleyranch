@@ -1679,13 +1679,13 @@
     .reviews-grid { grid-template-columns: 1fr; }
   }
 </style>
-<section id="reviews" class="reviews">
+<section id="reviews" class="reviews" data-reviews-base="https://www.healdsburgstays.com">
   <div class="reviews-inner">
     <div class="reviews-head">
       <p class="section-eyebrow" style="color:var(--gold);">Guest Reviews</p>
       <h2 class="reviews-title">Loved by the people<br><em>who've stayed.</em></h2>
     </div>
-    <div class="reviews-group">
+    <div class="reviews-group" data-property="wonder-valley-ranch">
       <div class="reviews-stat">
         <span class="reviews-stat-score">4.91<span class="reviews-stat-star">&#9733;</span></span>
         <span class="reviews-stat-meta"><strong>Wonder Valley Ranch</strong> &middot; 198 reviews on Airbnb &middot; Superhost &middot; 8 years hosting</span>
@@ -1719,6 +1719,45 @@
     </div>
   </div>
 </section>
+<script>
+  // Pull approved first-party guest reviews from the shared backend (cross-origin to
+  // healdsburgstays.com, allowed by CSP connect-src) and prepend them into the review grid.
+  (function () {
+    var sec = document.getElementById('reviews');
+    var base = (sec && sec.getAttribute('data-reviews-base')) || '';
+    var groups = document.querySelectorAll('.reviews-group[data-property]');
+    Array.prototype.forEach.call(groups, function (group) {
+      var slug = group.getAttribute('data-property');
+      var grid = group.querySelector('.reviews-grid');
+      if (!slug || !grid) return;
+      fetch(base + '/api/reviews/' + encodeURIComponent(slug), { headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || !d.reviews || !d.reviews.length) return;
+          var frag = document.createDocumentFragment();
+          d.reviews.forEach(function (rv) {
+            if (!rv.text) return;
+            var fig = document.createElement('figure');
+            fig.className = 'review-card';
+            var bq = document.createElement('blockquote');
+            bq.textContent = '“' + rv.text + '”';
+            var cap = document.createElement('figcaption');
+            var who = document.createElement('strong');
+            who.textContent = rv.guestName || 'Guest';
+            cap.appendChild(who);
+            cap.appendChild(document.createTextNode(
+              (rv.location ? ' · ' + rv.location : '') + (rv.stayMonth ? ' · ' + rv.stayMonth : '')
+            ));
+            fig.appendChild(bq);
+            fig.appendChild(cap);
+            frag.appendChild(fig);
+          });
+          grid.insertBefore(frag, grid.firstChild);
+        })
+        .catch(function () {});
+    });
+  })();
+</script>
 <!-- DESTINATIONS -->
 <div class="destinations">
   <div class="dest-inner">
