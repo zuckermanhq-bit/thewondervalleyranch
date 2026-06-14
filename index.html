@@ -1463,6 +1463,7 @@
   <a href="#" class="nav-logo" aria-label="Wonder Valley Ranch direct booking — home">Wonder Valley <span>· Joshua Tree</span></a>
   <ul class="nav-links" id="primaryMenu">
     <li><a href="#wondervalley">The Compound</a></li>
+    <li><a href="#reviews">Reviews</a></li>
     <li><a href="#about">About</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
@@ -1476,6 +1477,7 @@
 <div class="mobile-menu" id="mobileMenu" role="dialog" aria-modal="true" aria-label="Mobile navigation" aria-hidden="true" inert>
   <ul>
     <li><a href="#wondervalley">The Compound</a></li>
+    <li><a href="#reviews">Reviews</a></li>
     <li><a href="#about">About</a></li>
     <li><a href="#contact">Contact</a></li>
     <li><a href="#contact" class="mobile-menu-cta">Inquire</a></li>
@@ -1635,6 +1637,88 @@
   </div>
 </div>
 
+<!-- REVIEWS / SOCIAL PROOF -->
+<style>
+  .reviews { background: var(--cream); padding: 6rem 0; }
+  .reviews-inner { max-width: 1200px; margin: 0 auto; padding: 0 4rem; }
+  .reviews-head { text-align: center; margin-bottom: 3rem; }
+  .reviews-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.75rem; font-weight: 300; line-height: 1.15; color: var(--navy);
+  }
+  .reviews-title em { color: var(--gold); font-style: italic; }
+  .reviews-stat {
+    display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.75rem;
+    padding-bottom: 1.5rem; margin-bottom: 2.25rem; border-bottom: 1px solid var(--border-gold);
+  }
+  .reviews-stat-score {
+    font-family: 'Cormorant Garamond', serif; font-size: 2.4rem; font-weight: 400; color: var(--navy); line-height: 1;
+  }
+  .reviews-stat-star { color: var(--gold); margin-left: 0.15em; }
+  .reviews-stat-meta { font-size: 0.8rem; letter-spacing: 0.02em; color: var(--muted); }
+  .reviews-stat-meta strong { color: var(--charcoal); font-weight: 600; }
+  .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .review-card {
+    background: var(--warm-white); border: 1px solid var(--border);
+    border-top: 2px solid var(--gold); padding: 1.75rem; margin: 0;
+    display: flex; flex-direction: column;
+  }
+  .review-card blockquote {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 400;
+    line-height: 1.5; color: var(--charcoal); margin: 0 0 1.25rem; flex: 1;
+  }
+  .review-card figcaption {
+    font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+  }
+  .review-card figcaption strong { color: var(--navy); font-weight: 600; }
+  @media (max-width: 900px) { .reviews-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) {
+    .reviews { padding: 4rem 0; }
+    .reviews-inner { padding: 0 1.25rem; }
+    .reviews-title { font-size: 2rem; }
+    .reviews-grid { grid-template-columns: 1fr; }
+  }
+</style>
+<section id="reviews" class="reviews">
+  <div class="reviews-inner">
+    <div class="reviews-head">
+      <p class="section-eyebrow" style="color:var(--gold);">Guest Reviews</p>
+      <h2 class="reviews-title">Loved by the people<br><em>who've stayed.</em></h2>
+    </div>
+    <div class="reviews-group">
+      <div class="reviews-stat">
+        <span class="reviews-stat-score">4.91<span class="reviews-stat-star">&#9733;</span></span>
+        <span class="reviews-stat-meta"><strong>Wonder Valley Ranch</strong> &middot; 198 reviews on Airbnb &middot; Superhost &middot; 8 years hosting</span>
+      </div>
+      <div class="reviews-grid">
+        <figure class="review-card">
+          <blockquote>&ldquo;Everything was as described and matched the photos. The pool is amazing and the views were beautiful by the fire. We&rsquo;re already dreaming of our next stay!&rdquo;</blockquote>
+          <figcaption><strong>Erin</strong> &middot; Los Angeles, CA &middot; May 2026</figcaption>
+        </figure>
+        <figure class="review-card">
+          <blockquote>&ldquo;This is our third time staying here and it&rsquo;s perfect for our group &mdash; close enough to things to do, but far enough away for privacy.&rdquo;</blockquote>
+          <figcaption><strong>Leici</strong> &middot; Las Vegas, NV &middot; May 2026</figcaption>
+        </figure>
+        <figure class="review-card">
+          <blockquote>&ldquo;Multi-generational family in town for a wedding. Each part of the family had their own lovely unit on site, with tons of fun communal area.&rdquo;</blockquote>
+          <figcaption><strong>Sean</strong> &middot; Carmel, IN &middot; 2026</figcaption>
+        </figure>
+        <figure class="review-card">
+          <blockquote>&ldquo;Such a great family celebration! Having room for our large family is hard to find &mdash; we loved the separate areas. The sunsets were amazing.&rdquo;</blockquote>
+          <figcaption><strong>Carmen</strong> &middot; Puyallup, WA &middot; Apr 2026</figcaption>
+        </figure>
+        <figure class="review-card">
+          <blockquote>&ldquo;The perfect holiday stay for my family and pup! The game room, pool, and hot tub &mdash; and the kitchens let us cook a memorable Christmas dinner.&rdquo;</blockquote>
+          <figcaption><strong>Kaitlin</strong> &middot; Los Angeles, CA &middot; Dec 2025</figcaption>
+        </figure>
+        <figure class="review-card">
+          <blockquote>&ldquo;We all had a great time! The host frequently checked in to make sure everything was going well, and the house was fully stocked with kitchen and grilling supplies.&rdquo;</blockquote>
+          <figcaption><strong>Judy</strong> &middot; San Jose, CA &middot; Apr 2026</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
 <!-- DESTINATIONS -->
 <div class="destinations">
   <div class="dest-inner">
