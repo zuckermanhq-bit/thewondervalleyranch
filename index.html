@@ -84,7 +84,37 @@
     { "@type": "LocationFeatureSpecification", "name": "High-speed WiFi", "value": true },
     { "@type": "LocationFeatureSpecification", "name": "Game room", "value": true }
   ],
-  "priceRange": "$$$"
+  "priceRange": "$$$",
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.91",
+    "reviewCount": "198",
+    "bestRating": "5",
+    "worstRating": "1"
+  },
+  "review": [
+    {
+      "@type": "Review",
+      "author": { "@type": "Person", "name": "Erin" },
+      "datePublished": "2026-05",
+      "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5", "worstRating": "1" },
+      "reviewBody": "Everything was as described and matched the photos. The pool is amazing and the views were beautiful by the fire. We're already dreaming of our next stay!"
+    },
+    {
+      "@type": "Review",
+      "author": { "@type": "Person", "name": "Leici" },
+      "datePublished": "2026-05",
+      "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5", "worstRating": "1" },
+      "reviewBody": "This is our third time staying here and it's perfect for our group - close enough to things to do, but far enough away for privacy."
+    },
+    {
+      "@type": "Review",
+      "author": { "@type": "Person", "name": "Carmen" },
+      "datePublished": "2026-04",
+      "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5", "worstRating": "1" },
+      "reviewBody": "Such a great family celebration! Having room for our large family is hard to find - we loved the separate areas. The sunsets were amazing."
+    }
+  ]
 }
 </script>
 
@@ -1687,8 +1717,8 @@
     </div>
     <div class="reviews-group" data-property="wonder-valley-ranch">
       <div class="reviews-stat">
-        <span class="reviews-stat-score">4.91<span class="reviews-stat-star">&#9733;</span></span>
-        <span class="reviews-stat-meta"><strong>Wonder Valley Ranch</strong> &middot; 198 reviews on Airbnb &middot; Superhost &middot; 8 years hosting</span>
+        <span class="reviews-stat-score"><span class="js-rating">4.91</span><span class="reviews-stat-star">&#9733;</span></span>
+        <span class="reviews-stat-meta"><strong>Wonder Valley Ranch</strong> &middot; <span class="js-count">198</span> reviews on Airbnb &middot; Superhost &middot; 8 years hosting</span>
       </div>
       <div class="reviews-grid">
         <figure class="review-card">
@@ -1756,6 +1786,44 @@
         })
         .catch(function () {});
     });
+  })();
+</script>
+<script>
+  // Single source of truth: keep the visible review rating/count in sync with the
+  // JSON-LD aggregateRating in <head>. To update the headline stats, edit only the
+  // structured-data block; this propagates the numbers to the badge.
+  // Fully defensive — any failure is a no-op and the seeded values remain.
+  (function () {
+    try {
+      var norm = function (s) { return (s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
+      var stats = {};
+      Array.prototype.forEach.call(
+        document.querySelectorAll('script[type="application/ld+json"]'),
+        function (b) {
+          var data;
+          try { data = JSON.parse(b.textContent); } catch (e) { return; }
+          (Array.isArray(data) ? data : [data]).forEach(function (node) {
+            if (node && node.name && node.aggregateRating) {
+              stats[norm(node.name)] = {
+                rating: node.aggregateRating.ratingValue,
+                count: node.aggregateRating.reviewCount
+              };
+            }
+          });
+        }
+      );
+      Array.prototype.forEach.call(
+        document.querySelectorAll('.reviews-group[data-property]'),
+        function (g) {
+          var s = stats[norm(g.getAttribute('data-property'))];
+          if (!s) return;
+          var rt = g.querySelector('.js-rating');
+          var ct = g.querySelector('.js-count');
+          if (rt && s.rating != null) rt.textContent = s.rating;
+          if (ct && s.count != null) ct.textContent = s.count;
+        }
+      );
+    } catch (e) {}
   })();
 </script>
 <!-- DESTINATIONS -->
