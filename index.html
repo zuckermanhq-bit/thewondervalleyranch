@@ -1959,13 +1959,14 @@
         <input id="ct-phone" name="phone" type="tel" placeholder="Phone (optional)" autocomplete="tel">
         <input type="hidden" name="property" value="Wonder Valley Ranch">
         <label class="sr-only" for="ct-arrival">Arrival date</label>
-        <input id="ct-arrival" name="arrival" type="date">
+        <input id="ct-arrival" name="arrival" type="date" required aria-required="true">
         <label class="sr-only" for="ct-departure">Departure date</label>
-        <input id="ct-departure" name="departure" type="date">
+        <input id="ct-departure" name="departure" type="date" required aria-required="true">
         <label class="sr-only" for="ct-message">Tell us about your group</label>
         <textarea id="ct-message" name="message" placeholder="Tell us about your group and what you're looking for..."></textarea>
         <!-- Honeypot field for spam — must remain empty -->
         <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;">
+        <input type="hidden" name="_elapsed" class="form-elapsed" value="">
         <button type="submit" class="btn-submit">Send Inquiry</button>
       </form>
     </div>
@@ -2033,6 +2034,7 @@
         <textarea id="md-message" name="message" placeholder="Anything we should know about your group or stay?"></textarea>
         <!-- Honeypot field for spam — must remain empty -->
         <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;">
+        <input type="hidden" name="_elapsed" class="form-elapsed" value="">
         <button type="submit" class="btn-submit">Submit Inquiry</button>
         <p class="modal-note">By submitting, you agree to be contacted regarding your inquiry. No payment is collected at this stage — this is a request for availability only.</p>
       </form>
@@ -2198,23 +2200,53 @@
   // Generic inquiry POST helper → the shared healdsburgstays.com /api/inquiry backend (was Formspree).
   // Sends urlencoded (simple cross-origin request, no preflight) and returns a Promise<boolean>.
   // A non-2xx (e.g. email-send failure) resolves false so the caller shows a real error.
+  // Time-to-submit: how long the page was open before sending (the server ignores forms sent
+  // within seconds of loading). Measured on the guest's own clock, so clock drift can't matter.
+  const PAGE_LOADED_AT = Date.now();
+
   async function postInquiry(form) {
     const btn = form.querySelector('button[type="submit"]');
     const originalLabel = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+    const elapsedEl = form.querySelector('.form-elapsed');
+    if (elapsedEl) elapsedEl.value = String(Date.now() - PAGE_LOADED_AT);
     try {
       const res = await fetch(form.action, {
         method: 'POST',
         body: new URLSearchParams(new FormData(form)),
         headers: { 'Accept': 'application/json' }
       });
-      return res.ok;
+      if (res.ok) return { ok: true };
+      // A 400 carries a plain message (e.g. "Please choose your dates") the guest can act on.
+      let msg = '';
+      if (res.status === 400) { try { msg = (await res.json()).error || ''; } catch (_) {} }
+      return { ok: false, error: msg };
     } catch (err) {
-      return false;
+      return { ok: false, error: '' };
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = originalLabel; }
     }
   }
+
+  // No past dates on the contact form's date pickers.
+  (function () {
+    const t = new Date(); const pad = n => String(n).padStart(2, '0');
+    const today = t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
+    ['ct-arrival', 'ct-departure'].forEach(id => { const el = document.getElementById(id); if (el) el.min = today; });
+  })();
+
+  function showFormError(form, text) {
+    const existing = form.querySelector('.form-error');
+    if (existing) existing.remove();
+    const err = document.createElement('p');
+    err.className = 'form-error';
+    err.setAttribute('role', 'alert');
+    err.style.cssText = "color:#b3261e;font-family:'Montserrat',sans-serif;font-size:0.85rem;margin:0.75rem 0;text-align:center;";
+    err.textContent = text;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.parentNode.insertBefore(err, submitBtn);
+  }
+
 
   async function handleModalSubmit(e) {
     e.preventDefault();
@@ -2233,10 +2265,12 @@
       if (submitBtn) submitBtn.parentNode.insertBefore(err, submitBtn);
       return;
     }
-    const ok = await postInquiry(e.target);
-    if (ok) {
+    const result = await postInquiry(e.target);
+    if (result.ok) {
       modalContent.style.display = 'none';
       modalSuccess.classList.add('active');
+    } else if (result.error) {
+      showFormError(e.target, result.error);
     } else {
       // Inline error: replace any existing error, then add fresh one above the submit button
       const existing = e.target.querySelector('.form-error');
@@ -2254,9 +2288,18 @@
   async function handleContactSubmit(e) {
     e.preventDefault();
     const form = e.target;
-    const ok = await postInquiry(form);
-    if (ok) {
+    // Dates are required, so every inquiry can be quoted.
+    const val = id => (document.getElementById(id) || {}).value || '';
+    if (!val('ct-name').trim()) return showFormError(form, 'Please enter your name.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('ct-email').trim())) return showFormError(form, 'Please enter a valid email address.');
+    const arr = val('ct-arrival'), dep = val('ct-departure');
+    if (!arr || !dep) return showFormError(form, 'Please choose your arrival and departure dates.');
+    if (dep <= arr) return showFormError(form, 'Your departure date needs to be after your arrival date.');
+    const result = await postInquiry(form);
+    if (result.ok) {
       form.innerHTML = '<p style="font-family:\'Cormorant Garamond\',serif;font-size:1.4rem;color:var(--gold);text-align:center;padding:2rem 0;line-height:1.5;">Thank you — we\'ll be in touch shortly.</p>';
+    } else if (result.error) {
+      showFormError(form, result.error);
     } else {
       const existing = form.querySelector('.form-error');
       if (existing) existing.remove();
